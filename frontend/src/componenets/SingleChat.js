@@ -225,170 +225,136 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
   // };
 
   return (
-    <>
-      {/* {chat.map((c) => (
-          <MyChats online={checkOnlineStatus(c)} />
-      ))} */}
+    <Box w="100%" h="100%" display="flex" flexDir="column" bg="white">
       {selectedChat ? (
         <>
-          <Text
-            fontSize={{ base: "28px", md: "30px" }}
-            pb={3}
-            px={2}
+          <Box
+            h={{ base: "72px", md: "80px" }}
+            px={{ base: 3, md: 5 }}
             w="100%"
-            fontFamily={"Work Sans"}
             display={"flex"}
-            justifyContent={{ base: "space-between" }}
             alignItems={"center"}
+            borderBottom="1px solid"
+            borderColor="#E2E8F0"
+            flexShrink={0}
           >
             <IconButton
+              aria-label="Back to conversations"
               display={{ base: "flex", md: "none" }}
               icon={<ArrowLeftIcon />}
               onClick={() => setSelectedChat("")}
+              mr={2}
+              variant="ghost"
             />
 
             {!selectedChat.isGroupChat ? (
               <>
                 <Avatar
-                  mr={0}
-                  size="sm"
+                  mr={3}
+                  size="md"
                   cursor="pointer"
-                  name={user.name}
+                  name={getSender(user, selectedChat.users)}
                   src={getImage(user, selectedChat.users)}
                 />
-                <Text
-                  fontSize={{ base: "20px", md: "27px" }}
-                  fontStyle={"bold"}
-                >
-                  {truncate(getSender(user, selectedChat.users))}
-                  {/* {getSender(user, selectedChat.users)} */}
-                </Text>
-                <ProfileModal user={getSenderFull(user, selectedChat.users)}>
-                  <InfoOutlineIcon size="1xl" marginLeft={"auto"} />
-                </ProfileModal>
+                <Box minW="0">
+                  <Text fontSize={{ base: "16px", md: "18px" }} fontWeight="700" noOfLines={1}>
+                    {truncate(getSender(user, selectedChat.users))}
+                  </Text>
+                  <Text fontSize="12px" color="#16A34A">Online</Text>
+                </Box>
+                <Box ml="auto">
+                  <ProfileModal user={getSenderFull(user, selectedChat.users)}>
+                    <IconButton aria-label="Conversation information" icon={<InfoOutlineIcon />} variant="ghost" />
+                  </ProfileModal>
+                </Box>
               </>
             ) : (
               <>
-                {truncate(selectedChat.chatName.toUpperCase())}
-                {/* {selectedChat.chatName.toUpperCase()} */}
-                {
+                <Avatar mr={3} size="md" name={selectedChat.chatName} src={selectedChat.pic} />
+                <Box minW="0">
+                  <Text fontSize={{ base: "16px", md: "18px" }} fontWeight="700" noOfLines={1}>
+                    {truncate(selectedChat.chatName)}
+                  </Text>
+                  <Text fontSize="12px" color="#64748B">
+                    {selectedChat.users?.length || 0} members
+                  </Text>
+                </Box>
+                <Box ml="auto" display="flex" alignItems="center" gap={1}>
                   <UpdateGroupChatModal
                     fetchAgain={fetchAgain}
                     setFetchAgain={setFetchAgain}
                     fetchMessages={fetchAllMessages}
                   >
-                    <InfoOutlineIcon />
+                    <IconButton aria-label="Group information" icon={<InfoOutlineIcon />} variant="ghost" />
                   </UpdateGroupChatModal>
-                }
-
-                <ScheduleModal
-                  selectedChat={selectedChat}
-                  messages={messages}
-                  setMessages={setMessages}
-                  setNewMessage={setNewMessage}
-                />
+                  <ScheduleModal
+                    selectedChat={selectedChat}
+                    messages={messages}
+                    setMessages={setMessages}
+                    setNewMessage={setNewMessage}
+                  />
+                </Box>
               </>
             )}
-            <div>
-              <Box display={{ base: "none", md: "flex" }}>
-                <DeleteButton
-                  loggedUser={user}
-                  senderName={getSender(user, selectedChat.users)}
-                  id={selectedChat}
-                  fetchAgain={fetchAgain}
-                  setFetchAgain={setFetchAgain}
-                />
-              </Box>
-            </div>
-          </Text>
+          </Box>
           <Box
             display={"flex"}
             flexDir={"column"}
-            justifyContent={"flex-end"}
-            p={3}
-            bg="#E8E8E8"
-            // bg="black"
             w="100%"
-            h="100%"
-            borderRadius={"lg"}
-            overflowY={"hidden"}
-            fontFamily={"work sans"}
+            flex="1"
+            minH="0"
+            bg="#FCFDFE"
+            overflow="hidden"
           >
             {loading ? (
-              <Spinner
-                size="xl"
-                w={20}
-                h={20}
-                alignSelf="center"
-                margin="auto"
-              />
+              <Spinner size="lg" alignSelf="center" margin="auto" color="#6366F1" />
             ) : (
-              <div className="messages">
+              <Box className="messages" flex="1" minH="0" overflowY="auto" py={4}>
                 <ScrollableChat messages={messages} />
-              </div>
+              </Box>
             )}
-            <Box
-              fontFamily={"work sans"}
-              fontWeight={"bold"}
-              textAlign={"center"}
-              color="red"
-              variant="solid"
-              ml={11}
-            >
-              {isTyping ? <div>Typing....</div> : <></>}
-            </Box>
+            {isTyping && (
+              <Text px={{ base: 5, md: 8 }} pb={1} fontSize="12px" color="#64748B">
+                Typing...
+              </Text>
+            )}
             <FormControl
               onKeyDown={sendMessage}
               isRequired
-              mt={3}
-              display={"flex"}
+              px={{ base: 3, md: 5 }}
+              pb={{ base: 3, md: 4 }}
+              flexShrink={0}
             >
-              {/* {isTyping ? <div>Loading...</div> : <></>} */}
-              <div
-                className="emoji-picker"
-                style={{ position: "absolute", top: "-450px" }}
-              >
-                {showEmojiPicker && <Picker onEmojiClick={emojiValue} />}
-              </div>
-              <IconButton
-                bgColor={"#E8E8E8"}
-                icon={<BsEmojiLaughingFill color={"orange"} size={"25px"} />}
-                onClick={handlePickerOpen}
-              />
-              <Textarea
-                ref={messageInputRef}
-                variant="filled"
-                bg="#E0E0E0"
-                placeholder="Enter Message..."
-                onChange={(event) => {
-                  const textarea = event.target;
-                  textarea.style.height = "auto";
-                  textarea.style.height = `${Math.min(
-                    textarea.scrollHeight,
-                    160
-                  )}px`;
-                  textarea.style.overflowY =
-                    textarea.scrollHeight > 160 ? "auto" : "hidden";
-                  typingHandler(event);
-                }}
-                value={newMessage}
-                minH="44px"
-                maxH="160px"
-                resize="none"
-                overflowY="hidden"
-                aria-label="Message"
-              />
-              <IconButton
-                icon={<ArrowRightIcon />}
-                onClick={sendMessageOnClick}
-              />
-              <Tooltip label="Image Sending Coming Soon..">
-                <IconButton
-                  icon={<AttachmentIcon />}
-                  onClick={sendImage}
-                  disabled
+              <Box position="relative" display="flex" alignItems="flex-end" gap={2} bg="#F8FAFC" border="1px solid #E2E8F0" borderRadius="14px" p={2}>
+                {showEmojiPicker && (
+                  <Box position="absolute" bottom="64px" left="0" zIndex={5} boxShadow="lg">
+                    <Picker onEmojiClick={emojiValue} />
+                  </Box>
+                )}
+                <IconButton aria-label="Add emoji" icon={<BsEmojiLaughingFill size="19px" />} onClick={handlePickerOpen} variant="ghost" color="#64748B" />
+                <Textarea
+                  ref={messageInputRef}
+                  variant="unstyled"
+                  placeholder="Write a message..."
+                  onChange={(event) => {
+                    const textarea = event.target;
+                    textarea.style.height = "auto";
+                    textarea.style.height = `${Math.min(textarea.scrollHeight, 160)}px`;
+                    textarea.style.overflowY = textarea.scrollHeight > 160 ? "auto" : "hidden";
+                    typingHandler(event);
+                  }}
+                  value={newMessage}
+                  minH="44px"
+                  maxH="160px"
+                  py={2}
+                  resize="none"
+                  aria-label="Message"
                 />
-              </Tooltip>
+                <Tooltip label="Attachments">
+                  <IconButton aria-label="Attach file" icon={<AttachmentIcon />} onClick={sendImage} variant="ghost" color="#64748B" isDisabled />
+                </Tooltip>
+                <IconButton aria-label="Send message" icon={<ArrowRightIcon />} onClick={sendMessageOnClick} bg="#4338CA" color="white" _hover={{ bg: "#3730A3" }} borderRadius="10px" />
+              </Box>
             </FormControl>
           </Box>
         </>
@@ -409,7 +375,7 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
           </Text> */}
         </Box>
       )}
-    </>
+    </Box>
   );
 };
 

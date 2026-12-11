@@ -87,27 +87,33 @@ function Login({ history }) {
   };
 
   return (
-    <VStack spacing="5px" fontFamily={"work sans"}>
+    <VStack spacing={4} fontFamily={"Inter"}>
       <FormControl id="phone" isRequired>
-        <FormLabel>Contact :</FormLabel>
+        <FormLabel fontSize="13px" mb={1}>Contact number</FormLabel>
         <Input
-          placeholder="Enter Your Contact No."
+          placeholder="Enter your contact number"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
+          h="48px"
+          borderRadius="10px"
+          borderColor="#CBD5E1"
         ></Input>
       </FormControl>
 
       <FormControl id="password" isRequired>
-        <FormLabel>Password :</FormLabel>
+        <FormLabel fontSize="13px" mb={1}>Password</FormLabel>
         <InputGroup>
           <Input
             type={show ? "text" : "password"}
-            placeholder="Enter Your Password"
+            placeholder="Enter your password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            h="48px"
+            borderRadius="10px"
+            borderColor="#CBD5E1"
           ></Input>
-          <InputRightElement width={"4.5rem"}>
-            <Button h="1.75rem" size={"sm"} onClick={handleClick}>
+          <InputRightElement width={"4.5rem"} h="48px">
+            <Button h="32px" size={"sm"} variant="ghost" onClick={handleClick}>
               {show ? "Hide" : "Show"}
             </Button>
           </InputRightElement>
@@ -115,12 +121,11 @@ function Login({ history }) {
       </FormControl>
 
       <Button
-        fontWeight={"bold"}
-        color={"black"}
-        variant="solid"
-        colorScheme="gray"
+        h="48px"
+        fontWeight="700"
+        colorScheme="brand"
         width={"100%"}
-        style={{ marginTop: 15 }}
+        mt={2}
         onClick={submitHandler}
         isLoading={loading}
       >
@@ -128,8 +133,9 @@ function Login({ history }) {
       </Button>
 
       <Button
-        variant="solid"
-        colorScheme="blackAlpha"
+        variant="outline"
+        borderColor="#CBD5E1"
+        h="48px"
         width="100%"
         onClick={() => {
           setPhone(1234567890);
@@ -138,13 +144,13 @@ function Login({ history }) {
       >
         Try the Guest Mode
       </Button>
-      <div textAlign="center" fontWeight="bold">
+      <Box textAlign="center" fontSize="12px" color="#94A3B8" fontWeight="600">
         OR
-      </div>
+      </Box>
       <Tooltip label="working-on-it">
         {/* <ScaleFade initialScale={0.9} in={isOpen}> */}
         <LoginviaOTP>
-          <Button variant="solid" colorScheme="blue" width="100%">
+          <Button variant="ghost" color="#4338CA" width="100%" h="44px">
             Login via OTP
           </Button>
         </LoginviaOTP>

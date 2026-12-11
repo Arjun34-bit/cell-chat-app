@@ -154,13 +154,19 @@ const SideDrawer = ({}) => {
   return (
     <>
       <Box
-        display={"flex"}
-        justifyContent={"space-between"}
-        bg={"green"}
-        padding="5px 10px 5px 10px"
-        alignItems={"center"}
-        width={"100%"}
-        borderRadius={"5px"}
+        position="fixed"
+        top="16px"
+        right="16px"
+        zIndex={4}
+        display="flex"
+        alignItems="center"
+        gap={2}
+        bg="rgba(255,255,255,.92)"
+        border="1px solid #E2E8F0"
+        borderRadius="12px"
+        px={2}
+        py={1}
+        boxShadow="0 8px 24px rgba(15,23,42,.08)"
       >
         <Tooltip
           label="Search Users to chat"

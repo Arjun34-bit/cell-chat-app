@@ -177,10 +177,10 @@ function SignUp({ history }) {
   };
 
   return (
-    <VStack spacing="5px" fontFamily={"work sans"}>
+    <VStack spacing={3} fontFamily={"Inter"}>
       <FormControl id="name" isRequired>
         <FormLabel>Name :</FormLabel>
-        <Input
+        <Input h="44px" borderRadius="10px"
           placeholder="Enter Your Name"
           onChange={(e) => setName(e.target.value)}
         ></Input>
@@ -188,7 +188,7 @@ function SignUp({ history }) {
 
       <FormControl id="email" isRequired>
         <FormLabel>Email :</FormLabel>
-        <Input
+        <Input h="44px" borderRadius="10px"
           placeholder="Enter Your Email"
           onChange={(e) => setEmail(e.target.value)}
         ></Input>
@@ -205,7 +205,7 @@ function SignUp({ history }) {
         <FormLabel>Contact :</FormLabel>
         <InputGroup>
           <InputLeftAddon color={"black"} children="+91" />
-          <Input
+          <Input h="44px" borderRadius="10px"
             placeholder="Enter Your Contact No."
             onChange={(e) => setPhone(e.target.value)}
           ></Input>
@@ -215,7 +215,7 @@ function SignUp({ history }) {
       <FormControl id="password" isRequired>
         <FormLabel>Password :</FormLabel>
         <InputGroup>
-          <Input
+          <Input h="44px" borderRadius="10px"
             type={show ? "text" : "password"}
             placeholder="Aleast 6 Characters or Digits"
             onChange={passwordValidation}
@@ -231,7 +231,7 @@ function SignUp({ history }) {
       <FormControl id="confirmpassword" isRequired>
         <FormLabel>Confirm Password :</FormLabel>
         <InputGroup>
-          <Input
+          <Input h="44px" borderRadius="10px"
             type={showcp ? "text" : "password"}
             placeholder="Re-enter Your Password"
             onChange={(e) => setConfirmpassword(e.target.value)}
@@ -246,7 +246,7 @@ function SignUp({ history }) {
 
       <FormControl id="pic">
         <FormLabel>Upload Profile Pic</FormLabel>
-        <Input
+        <Input h="44px" borderRadius="10px"
           type="file"
           p={"1.5"}
           accept="image/*"
@@ -255,8 +255,9 @@ function SignUp({ history }) {
       </FormControl>
 
       <Button
-        className="action-buttons"
-        fontWeight={"bold"}
+        h="48px"
+        fontWeight="700"
+        colorScheme="brand"
         width={"100%"}
         style={{ marginTop: 15 }}
         onClick={submitHandler}

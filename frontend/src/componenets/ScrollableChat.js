@@ -56,6 +56,8 @@ const ScrollableChat = ({ messages }) => {
               display="flex"
               justifyContent={isOwnMessage ? "flex-end" : "flex-start"}
               mt={isFirstFromSender ? 3 : 1}
+              px={{ base: 3, md: 6 }}
+              py={0.5}
             >
               <Box
                 display="flex"
@@ -76,19 +78,21 @@ const ScrollableChat = ({ messages }) => {
                       src={m.sender.pic}
                       aria-label={`${m.sender.name} avatar`}
                     />
-                    <Text fontSize="sm" fontWeight="semibold">
+                    <Text fontSize="12px" fontWeight="700" color="#475569">
                       {m.sender.name}
                     </Text>
                   </Box>
                 )}
                 <Box
-                  bg={isOwnMessage ? "#BEE3F8" : "#B9F5D0"}
-                  borderRadius="20px"
+                  bg={isOwnMessage ? "#4338CA" : "#F1F5F9"}
+                  color={isOwnMessage ? "white" : "#0F172A"}
+                  borderRadius={isOwnMessage ? "14px 14px 4px 14px" : "14px 14px 14px 4px"}
                   px={4}
-                  py={1}
+                  py={2.5}
+                  boxShadow="0 1px 2px rgba(15,23,42,.06)"
                 >
-                  <span className="message-content">{m.content}</span>
-                  <sub style={{ paddingLeft: "4px", fontSize: "xs" }}>
+                  <span className="message-content" style={{ lineHeight: 1.5 }}>{m.content}</span>
+                  <sub style={{ paddingLeft: "8px", fontSize: "10px", opacity: 0.72, whiteSpace: "nowrap" }}>
                     {timeCode(m?.createdAt)}
                   </sub>
                 </Box>

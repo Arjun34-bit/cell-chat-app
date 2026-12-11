@@ -1,13 +1,7 @@
-@import url("https://fonts.googleapis.com/css2?family=Work+Sans&display=swap");
-
 .App {
   min-height: 100vh;
-  display: flex;
-  background-color: #ffffff;
-  /* background-image: url("./background-login\ and\ sign\ up\ page.avif"); */
-  background-size: cover;
-  background-position: center;
-  /* animation: animatedBackground 15s linear infinite; */
+  width: 100%;
+  background: #f8fafc;
 }
 
 @keyframes animatedBackground {
