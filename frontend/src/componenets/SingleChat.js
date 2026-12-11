@@ -1,13 +1,12 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { ChatState } from "../Context/ChatProvider";
 import {
   Avatar,
   Box,
   FormControl,
   IconButton,
-  Image,
-  Input,
   Spinner,
+  Textarea,
   Text,
   Tooltip,
   useToast,
@@ -16,17 +15,13 @@ import {
   ArrowLeftIcon,
   ArrowRightIcon,
   AttachmentIcon,
-  CalendarIcon,
-  InfoIcon,
   InfoOutlineIcon,
-  SettingsIcon,
 } from "@chakra-ui/icons";
 // import { FaSmile } from "react-icons/fa";
 import {
   getImage,
   getSender,
   getSenderFull,
-  getreceiverId,
 } from "../config/ChatLogics";
 import ProfileModal from "./miscelleneous/ProfileModal";
 import UpdateGroupChatModal from "./miscelleneous/UpdateGroupChatModal";
@@ -43,13 +38,12 @@ import { truncate } from "../config/TimeLogics";
 import io from "socket.io-client";
 import DeleteButton from "./miscelleneous/DeleteButton";
 import ScheduleModal from "./miscelleneous/ScheduleModal";
-import { encryptMessage } from "../config/Encryption";
 const ENDPOINT = "http://localhost:5000";
 var socket, selectedChatCompare;
 
 const SingleChat = ({ fetchAgain, setFetchAgain }) => {
   const [messages, setMessages] = useState([]);
-  const [newMessage, setNewMessage] = useState();
+  const [newMessage, setNewMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [socketConnected, setSocketConnected] = useState(false);
   const [typing, setTyping] = useState(false);
@@ -57,6 +51,7 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
   // const [onlineUsers, setOnlineUsers] = useState([]);
   // const [loggedUser, setLoggedUser] = useState([]);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const messageInputRef = useRef(null);
   const toast = useToast();
 
   const defaultOptions = {
@@ -148,69 +143,54 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
     });
   });
 
-  const sendMessage = async (event) => {
-    if (event.key === "Enter" && newMessage) {
-      socket.emit("stop typing", selectedChat._id);
-      try {
-        const config = {
-          headers: {
-            "Content-type": "application/json",
-            Authorization: `Bearer ${user.token}`,
-          },
-        };
+  const sendMessageOnClick = async () => {
+    if (!newMessage?.trim()) return;
 
-        setNewMessage("");
-        // const encMsg = encryptMessage(newMessage);
-        const { data } = await axios.post(
-          "/api/messages/",
-          { content: newMessage, chatId: selectedChat._id },
-          config
-        );
+    socket.emit("stop typing", selectedChat._id);
+    try {
+      const config = {
+        headers: {
+          "Content-type": "application/json",
+          Authorization: `Bearer ${user.token}`,
+        },
+      };
 
-        socket.emit("new message", data);
-        setMessages([...messages, data]);
-      } catch (error) {
-        toast({
-          title: "Could not send Message",
-          status: "error",
-          duration: 3000,
-          position: "bottom",
-          isClosable: true,
-        });
+      setNewMessage("");
+      if (messageInputRef.current) {
+        messageInputRef.current.style.height = "44px";
+        messageInputRef.current.style.overflowY = "hidden";
       }
+
+      const { data } = await axios.post(
+        "/api/messages/",
+        { content: newMessage, chatId: selectedChat._id },
+        config
+      );
+
+      socket.emit("new message", data);
+      setMessages((currentMessages) => [...currentMessages, data]);
+    } catch (error) {
+      toast({
+        title: "Could not send Message",
+        status: "error",
+        duration: 3000,
+        position: "bottom",
+        isClosable: true,
+      });
     }
   };
 
-  const sendMessageOnClick = async (event) => {
-    if (newMessage) {
-      try {
-        const config = {
-          headers: {
-            "Content-type": "application/json",
-            Authorization: `Bearer ${user.token}`,
-          },
-        };
-
-        setNewMessage("");
-        const { data } = await axios.post(
-          "/api/messages/",
-          { content: newMessage, chatId: selectedChat._id },
-          config
-        );
-        console.log(data);
-
-        socket.emit("new message", data);
-        setMessages([...messages, data]);
-      } catch (error) {
-        toast({
-          title: "Could not send Message",
-          status: "error",
-          duration: 3000,
-          position: "bottom",
-          isClosable: true,
-        });
-      }
+  const sendMessage = (event) => {
+    if (
+      event.key !== "Enter" ||
+      event.shiftKey ||
+      event.nativeEvent.isComposing
+    ) {
+      return;
     }
+
+    event.preventDefault();
+    sendMessageOnClick();
   };
 
   const typingHandler = (e) => {
@@ -375,12 +355,28 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
                 icon={<BsEmojiLaughingFill color={"orange"} size={"25px"} />}
                 onClick={handlePickerOpen}
               />
-              <Input
+              <Textarea
+                ref={messageInputRef}
                 variant="filled"
                 bg="#E0E0E0"
                 placeholder="Enter Message..."
-                onChange={typingHandler}
+                onChange={(event) => {
+                  const textarea = event.target;
+                  textarea.style.height = "auto";
+                  textarea.style.height = `${Math.min(
+                    textarea.scrollHeight,
+                    160
+                  )}px`;
+                  textarea.style.overflowY =
+                    textarea.scrollHeight > 160 ? "auto" : "hidden";
+                  typingHandler(event);
+                }}
                 value={newMessage}
+                minH="44px"
+                maxH="160px"
+                resize="none"
+                overflowY="hidden"
+                aria-label="Message"
               />
               <IconButton
                 icon={<ArrowRightIcon />}

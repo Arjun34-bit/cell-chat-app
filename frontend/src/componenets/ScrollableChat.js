@@ -1,18 +1,10 @@
-import React, { useState } from "react";
 import ScrollableFeed from "react-scrollable-feed";
 import { ChatState } from "../Context/ChatProvider";
-import {
-  isLastMessage,
-  isSameSender,
-  isSameSenderMargin,
-  isSameUser,
-} from "../config/ChatLogics";
+import { isSameUser } from "../config/ChatLogics";
 import { Avatar } from "@chakra-ui/avatar";
-import { Tooltip, Box } from "@chakra-ui/react";
-import { decryptMessage } from "../config/Encryption";
+import { Box, Text } from "@chakra-ui/react";
 
 const ScrollableChat = ({ messages }) => {
-  const [time, setTime] = useState("");
   const { user } = ChatState();
 
   const timeCode = (timestamp) => {
@@ -54,40 +46,56 @@ const ScrollableChat = ({ messages }) => {
       </Box> */}
 
       {messages &&
-        messages.map((m, i) => (
-          <div style={{ display: "flex" }} key={m?._id}>
-            {(isSameSender(messages, m, i, user._id) ||
-              isLastMessage(messages, i, user._id)) && (
-              <Tooltip label={m.sender.name} placement="bottom-start" hasArrow>
-                <Avatar
-                  mt="7px"
-                  mr={1}
-                  size="sm"
-                  cursor="pointer"
-                  name={m?.sender.name}
-                  src={m?.sender.pic}
-                />
-              </Tooltip>
-            )}
-            <span
-              style={{
-                backgroundColor: `${
-                  m?.sender._id === user._id ? "#BEE3F8" : "#B9F5D0"
-                }`,
-                borderRadius: "20px",
-                padding: "5px 15px",
-                maxWidth: "75%",
-                marginLeft: isSameSenderMargin(messages, m, i, user._id),
-                marginTop: isSameUser(messages, m, i, user._id) ? 3 : 10,
-              }}
+        messages.map((m, i) => {
+          const isOwnMessage = m.sender._id === user._id;
+          const isFirstFromSender = !isSameUser(messages, m, i);
+
+          return (
+            <Box
+              key={m?._id}
+              display="flex"
+              justifyContent={isOwnMessage ? "flex-end" : "flex-start"}
+              mt={isFirstFromSender ? 3 : 1}
             >
-              {m.content}
-              <sub style={{ paddingLeft: "4px", fontSize: "xs" }}>
-                {timeCode(m?.createdAt)}
-              </sub>
-            </span>
-          </div>
-        ))}
+              <Box
+                display="flex"
+                flexDirection="column"
+                alignItems={isOwnMessage ? "flex-end" : "flex-start"}
+                maxW="75%"
+              >
+                {isFirstFromSender && (
+                  <Box
+                    display="flex"
+                    alignItems="center"
+                    gap={2}
+                    mb={1}
+                  >
+                    <Avatar
+                      size="xs"
+                      name={m.sender.name}
+                      src={m.sender.pic}
+                      aria-label={`${m.sender.name} avatar`}
+                    />
+                    <Text fontSize="sm" fontWeight="semibold">
+                      {m.sender.name}
+                    </Text>
+                  </Box>
+                )}
+                <Box
+                  bg={isOwnMessage ? "#BEE3F8" : "#B9F5D0"}
+                  borderRadius="20px"
+                  px={4}
+                  py={1}
+                >
+                  <span className="message-content">{m.content}</span>
+                  <sub style={{ paddingLeft: "4px", fontSize: "xs" }}>
+                    {timeCode(m?.createdAt)}
+                  </sub>
+                </Box>
+              </Box>
+            </Box>
+          );
+        })}
     </ScrollableFeed>
   );
 };
