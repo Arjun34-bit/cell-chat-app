@@ -1,15 +1,16 @@
-import { VStack } from "@chakra-ui/layout";
-import { FormControl, FormLabel } from "@chakra-ui/form-control";
 import React from "react";
 import {
   Box,
   Button,
+  FormControl,
+  FormLabel,
   Input,
   InputGroup,
   InputRightElement,
   ScaleFade,
   Tooltip,
   useDisclosure,
+  VStack,
 } from "@chakra-ui/react";
 import { useState } from "react";
 import { useToast } from "@chakra-ui/react";
