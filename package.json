@@ -5,7 +5,10 @@
   "main": "server.js",
   "scripts": {
     "start": "nodemon backend/server.js",
-    "build": "npm install && npm install --prefix frontend && npm run build --prefix frontend"
+    "build": "npm install --legacy-peer-deps && npm install --prefix frontend --legacy-peer-deps && npm run build --prefix frontend"
+  },
+  "engines": {
+    "node": "24.x"
   },
   "author": "Arjun Devendra",
   "license": "ISC",

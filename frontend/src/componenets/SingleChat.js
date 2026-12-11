@@ -30,7 +30,7 @@ import "./style.css";
 import ScrollableChat from "./ScrollableChat";
 import Lottie from "lottie-react";
 import animationData from "../animation/typing.json";
-import BsEmojiSmileFill, { BsEmojiLaughingFill } from "react-icons/bs";
+import { BsEmojiLaughingFill } from "react-icons/bs";
 import Picker, { Emoji } from "emoji-picker-react";
 import cellchat from "../Images/cellchat.jpg";
 import { truncate } from "../config/TimeLogics";
