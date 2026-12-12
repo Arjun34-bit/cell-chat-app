@@ -11,7 +11,7 @@ const UserBadgeItem = ({ user, handleFunction }) => {
       m={1}
       mb={2}
       variant="solid"
-      backgroundColor={"purple"}
+      backgroundColor={"#2563EB"}
       color="white"
       cursor={"pointer"}
       onClick={handleFunction}

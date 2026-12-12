@@ -15,7 +15,7 @@ import {
 import { ChatState } from "../../Context/ChatProvider";
 import axios from "axios";
 
-const QRScanner = () => {
+const QRScanner = ({ children }) => {
   const [facing, setFacing] = useState("environment");
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [loading, setLoading] = useState(false);
@@ -89,7 +89,7 @@ const QRScanner = () => {
 
   return (
     <>
-      <Button
+      {children ? <span onClick={onOpen}>{children}</span> : <Button
         onClick={onOpen}
         w={"100%"}
         variant={"ghost"}
@@ -100,7 +100,7 @@ const QRScanner = () => {
       >
         Scan & Chat
         <sup style={{ color: "red", fontSize: "9px", padding: "2px" }}>NEW</sup>
-      </Button>
+      </Button>}
 
       <Modal isOpen={isOpen} onClose={onClose}>
         <ModalOverlay />

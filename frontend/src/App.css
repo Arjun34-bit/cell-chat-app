@@ -34,9 +34,7 @@
   box-shadow: 4px 4px 10px 3px black;
 }
 
-::-webkit-scrollbar {
-  width: 0 !important;
-}
+::-webkit-scrollbar { width: 8px; height: 8px; }
 
 ::-webkit-scrollbar-thumb {
   background: rgba(136, 136, 136, 0.281);
@@ -128,8 +126,8 @@
 }
 
 .span-tag {
-  font-family: "Work Sans";
-  color: #17b169;
+  font-family: "Inter", sans-serif;
+  color: #5143cd;
   width: 100;
   font-weight: bolder;
 }

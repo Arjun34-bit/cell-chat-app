@@ -26,31 +26,22 @@ import {
   LinkedinIcon,
 } from "react-share";
 
-const Settings = () => {
+const Settings = ({ children }) => {
   const { isOpen, onOpen, onClose } = useDisclosure();
   const shareUrl = "https://cell-chat.onrender.com/";
   const title = "Join, Cell-Chat for new xP-rience";
   return (
     <>
-      <Button
-        onClick={onOpen}
-        w={"100%"}
-        variant={"ghost"}
-        display={"flex"}
-        textAlign="left"
-        justifyContent="flex-start"
-        paddingLeft={3}
-      >
-        Actions
-      </Button>
+      {children ? <span onClick={onOpen}>{children}</span> : <Button onClick={onOpen} w="100%" variant="ghost" justifyContent="flex-start">Share Cell-Chat</Button>}
 
       <Modal blockScrollOnMount={false} isOpen={isOpen} onClose={onClose}>
-        <ModalOverlay />
-        <ModalContent>
-          <ModalHeader>Actions</ModalHeader>
+        <ModalOverlay bg="rgba(18,16,38,.58)" backdropFilter="blur(3px)" />
+        <ModalContent borderRadius="18px" mx={4}>
+          <ModalHeader>Share Cell-Chat</ModalHeader>
           <ModalCloseButton />
           <ModalBody>
-            <h2>Share this page:</h2>
+            <p style={{ color: "#667085", marginBottom: 16 }}>Invite someone to join your Cell-Chat workspace.</p>
+            <div style={{ display: "flex", gap: 12 }}>
             <FacebookShareButton url={shareUrl} quote={title}>
               <FacebookIcon size={32} round />
             </FacebookShareButton>
@@ -63,6 +54,7 @@ const Settings = () => {
             <WhatsappShareButton url={shareUrl} title={title}>
               <WhatsappIcon size={32} round />
             </WhatsappShareButton>
+            </div>
           </ModalBody>
 
           <ModalFooter>

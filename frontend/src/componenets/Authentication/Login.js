@@ -150,7 +150,7 @@ function Login({ history }) {
       <Tooltip label="working-on-it">
         {/* <ScaleFade initialScale={0.9} in={isOpen}> */}
         <LoginviaOTP>
-          <Button variant="ghost" color="#4338CA" width="100%" h="44px">
+          <Button variant="ghost" color="#2563EB" width="100%" h="44px">
             Login via OTP
           </Button>
         </LoginviaOTP>

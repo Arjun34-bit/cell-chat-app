@@ -13,19 +13,20 @@ import {
   ModalHeader,
   ModalOverlay,
   Text,
+  Avatar,
+  Badge,
+  Divider,
   useDisclosure,
   useToast,
 } from "@chakra-ui/react";
 import React, { Suspense, lazy, useState } from "react";
 import { ChatState } from "../../Context/ChatProvider";
-import UserBadgeItem from "../UserAvatar/UserBadgeItem";
 import axios from "axios";
 const UserListItem = lazy(() => import("../UserAvatar/UserListItem"));
 
 const UpdateGroupChatModal = ({ fetchAgain, setFetchAgain, fetchMessages }) => {
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [groupChatName, setGroupChatName] = useState();
-  const [search, setSearch] = useState("");
   const [searchResults, setSearchResults] = useState([]);
   const [renameLoading, setRenameLoading] = useState(false);
   const [loading, setLoading] = useState();
@@ -134,7 +135,6 @@ const UpdateGroupChatModal = ({ fetchAgain, setFetchAgain, fetchMessages }) => {
   };
 
   const handleSearch = async (query) => {
-    setSearch(query);
     if (!query) {
       return;
     }
@@ -147,7 +147,7 @@ const UpdateGroupChatModal = ({ fetchAgain, setFetchAgain, fetchMessages }) => {
         },
       };
 
-      const { data } = await axios.get(`/api/users?search=${search}`, config);
+      const { data } = await axios.get(`/api/users?search=${encodeURIComponent(query)}`, config);
       setSearchResults(data);
       setLoading(false);
     } catch (error) {
@@ -232,57 +232,57 @@ const UpdateGroupChatModal = ({ fetchAgain, setFetchAgain, fetchMessages }) => {
 
   return (
     <>
-      <IconButton
+      <IconButton aria-label="Conversation details"
         display={{ base: "flex" }}
         icon={<ViewIcon />}
         onClick={onOpen}
       />
 
-      <Modal isOpen={isOpen} onClose={onClose} isCentered>
-        <ModalOverlay />
-        <ModalContent>
-          <ModalHeader>{selectedChat.chatName}</ModalHeader>
+      <Modal isOpen={isOpen} onClose={onClose} isCentered size="lg">
+        <ModalOverlay bg="rgba(18,16,38,.58)" backdropFilter="blur(3px)" />
+        <ModalContent borderRadius="18px" mx={4} overflow="hidden" boxShadow="0 24px 70px rgba(27,20,74,.24)">
+          <Box bg="#2563EB" h="82px" />
+          <ModalHeader pt={0} px={6} display="flex" alignItems="flex-end" gap={3}>
+            <Avatar mt="-30px" size="lg" name={selectedChat.chatName} src={selectedChat.pic} border="4px solid white" />
+            <Box pb={1}><Text fontSize="22px">{selectedChat.chatName}</Text><Text fontSize="13px" color="#667085" fontWeight="400">{selectedChat.users.length} members</Text></Box>
+          </ModalHeader>
           <ModalCloseButton />
-          <ModalBody>
-            <Text>Group Members :</Text>
-            <Box w="100%" display="flex" flexWrap="wrap" pb={3}>
+          <ModalBody px={6} pb={2}>
+            <Text fontWeight="700" mb={3}>Members</Text>
+            <Box w="100%" display="flex" flexDir="column" gap={1} mb={5} maxH="190px" overflowY="auto">
               {selectedChat.users.map((u) => (
-                <Suspense>
-                  <UserBadgeItem
-                    key={user._id}
-                    user={u}
-                    handleFunction={() => handleRemove(u)}
-                  />
+                <Suspense key={u._id}>
+                  <Box display="flex" alignItems="center" gap={3} py={2} px={2} borderRadius="10px" _hover={{ bg: "#F8F9FC" }}><Avatar size="sm" name={u.name} src={u.pic} /><Box flex="1" minW="0"><Text fontWeight="600" noOfLines={1}>{u.name}</Text><Text fontSize="12px" color="#667085" noOfLines={1}>{u.email}</Text></Box>{selectedChat.groupAdmin?._id === u._id && <Badge bg="#F0ECFF" color="#5B31D2">Admin</Badge>}{(selectedChat.groupAdmin?._id === user._id || u._id === user._id) && <Button size="xs" variant="ghost" color="#DC2626" onClick={() => handleRemove(u)}>{u._id === user._id ? "Leave" : "Remove"}</Button>}</Box>
                 </Suspense>
               ))}
-              {/* {loading ? <div>Removing User...</div> : ""} */}
             </Box>
-            <FormControl display={"flex"}>
+            <Divider mb={5} />
+            <Text fontWeight="700" mb={3}>Manage conversation</Text>
+            <FormControl display="flex" gap={2}>
               <Input
-                placeholder="Update Chat Name"
+                placeholder="Update group name"
                 mb={3}
                 value={groupChatName}
                 onChange={(e) => setGroupChatName(e.target.value)}
               />
               <Button
                 variant={"solid"}
-                colorScheme="green"
-                ml={1}
+                bg="#2563EB" color="white" _hover={{ bg: "#1D4ED8" }}
                 isLoading={renameLoading}
                 onClick={handleRename}
               >
                 Update
               </Button>
             </FormControl>
-            <FormControl display={"flex"}>
+            <FormControl>
               <Input
-                placeholder="Search Users to add them"
+                placeholder="Search people to add"
                 mb={3}
                 onChange={(e) => handleSearch(e.target.value)}
               />
             </FormControl>
             {loading ? (
-              <div>Processing...</div>
+              <Text fontSize="13px" color="#667085" py={2}>Processing…</Text>
             ) : (
               searchResults
                 ?.slice(0, 4)
@@ -296,14 +296,9 @@ const UpdateGroupChatModal = ({ fetchAgain, setFetchAgain, fetchMessages }) => {
             )}
           </ModalBody>
 
-          <ModalFooter
-            display={"flex"}
-            alignItems={"center"}
-            justifyContent={"center"}
-          >
-            <Button colorScheme="red" mr={3} onClick={() => handleRemove(user)}>
-              Leave Group
-            </Button>
+          <ModalFooter px={6} pb={6} justifyContent="space-between">
+            <Button variant="ghost" color="#DC2626" onClick={() => handleRemove(user)}>Leave group</Button>
+            <Button variant="outline" onClick={onClose}>Done</Button>
           </ModalFooter>
         </ModalContent>
       </Modal>

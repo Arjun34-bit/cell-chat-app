@@ -15,9 +15,9 @@ const ChatBox = ({ fetchAgain, setFetchAgain }) => {
       flex="1"
       minW="0"
       h="100%"
-      borderRadius={{ base: 0, md: "0 16px 16px 0" }}
+      borderRadius={0}
       border="1px solid"
-      borderColor="#E2E8F0"
+      borderColor="#E5E7EF"
       overflow="hidden"
       color="#0F172A"
     >

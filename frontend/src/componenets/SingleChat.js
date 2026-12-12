@@ -31,15 +31,13 @@ import ScrollableChat from "./ScrollableChat";
 import Lottie from "lottie-react";
 import animationData from "../animation/typing.json";
 import { BsEmojiLaughingFill } from "react-icons/bs";
+import { BsCameraVideo, BsTelephone, BsSearch, BsTypeBold, BsTypeUnderline, BsListUl } from "react-icons/bs";
 import Picker, { Emoji } from "emoji-picker-react";
 import cellchat from "../Images/cellchat.jpg";
 import { truncate } from "../config/TimeLogics";
 
-import io from "socket.io-client";
 import DeleteButton from "./miscelleneous/DeleteButton";
 import ScheduleModal from "./miscelleneous/ScheduleModal";
-const ENDPOINT = "http://localhost:5000";
-var socket, selectedChatCompare;
 
 const SingleChat = ({ fetchAgain, setFetchAgain }) => {
   const [messages, setMessages] = useState([]);
@@ -70,6 +68,11 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
     notification,
     setNotification,
     chat,
+    setChat,
+    incomingMessage,
+    socket,
+    onlineUserIds,
+    messageReceipt,
   } = ChatState();
 
   const handlePickerOpen = () => {
@@ -99,7 +102,8 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
       );
       setMessages(data);
       setLoading(false);
-      socket.emit("join chat", selectedChat._id);
+      socket?.emit("join chat", selectedChat._id);
+      socket?.emit("messages read", { chatId: selectedChat._id, userId: user._id });
     } catch (error) {
       toast({
         title: "Could not fetch Messages",
@@ -114,34 +118,40 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
   };
 
   useEffect(() => {
-    socket = io();
-    socket.emit("setup", user);
-    socket.on("connected", () => setSocketConnected(true));
-    socket.on("typing", () => setIsTyping(true));
-    socket.on("stop typing", () => setIsTyping(false));
-  }, []);
+    if (!socket) return;
+    setSocketConnected(true);
+    const startTyping = () => setIsTyping(true);
+    const stopTyping = () => setIsTyping(false);
+    socket.on("typing", startTyping);
+    socket.on("stop typing", stopTyping);
+    return () => { socket.off("typing", startTyping); socket.off("stop typing", stopTyping); };
+  }, [socket]);
 
   useEffect(() => {
     fetchAllMessages();
 
-    selectedChatCompare = selectedChat;
   }, [selectedChat]);
 
   useEffect(() => {
-    socket.on("message received", (newMessageRecieved) => {
-      if (
-        !selectedChatCompare ||
-        selectedChatCompare._id !== newMessageRecieved.chat._id
-      ) {
-        if (!notification.includes(newMessageRecieved)) {
-          setNotification([newMessageRecieved, ...notification]);
-          setFetchAgain(!fetchAgain);
-        }
-      } else {
-        setMessages([...messages, newMessageRecieved]);
+    if (!incomingMessage || String(incomingMessage.chat?._id) !== String(selectedChat?._id)) return;
+    setMessages((current) => current.some((item) => item._id === incomingMessage._id) ? current : [...current, incomingMessage]);
+    axios.put(`/api/messages/read/${selectedChat._id}`, {}, { headers: { Authorization: `Bearer ${user.token}` } })
+      .then(() => socket?.emit("messages read", { chatId: selectedChat._id, userId: user._id }))
+      .catch(() => {});
+  }, [incomingMessage, selectedChat?._id, user.token]);
+
+  useEffect(() => {
+    if (!messageReceipt) return;
+    setMessages((current) => current.map((message) => {
+      if (messageReceipt.type === "delivered" && message._id === messageReceipt.messageId) {
+        return { ...message, deliveredTo: Array.from(new Set([...(message.deliveredTo || []).map(String), String(messageReceipt.userId)])) };
       }
-    });
-  });
+      if (messageReceipt.type === "read" && messageReceipt.messageIds?.includes(message._id)) {
+        return { ...message, readBy: Array.from(new Set([...(message.readBy || []).map(String), String(messageReceipt.userId)])), deliveredTo: Array.from(new Set([...(message.deliveredTo || []).map(String), String(messageReceipt.userId)])) };
+      }
+      return message;
+    }));
+  }, [messageReceipt]);
 
   const sendMessageOnClick = async () => {
     if (!newMessage?.trim()) return;
@@ -169,6 +179,7 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
 
       socket.emit("new message", data);
       setMessages((currentMessages) => [...currentMessages, data]);
+      setChat((current) => current.map((item) => item._id === selectedChat._id ? { ...item, latestMessage: data } : item).sort((a, b) => a._id === selectedChat._id ? -1 : b._id === selectedChat._id ? 1 : 0));
     } catch (error) {
       toast({
         title: "Could not send Message",
@@ -217,6 +228,21 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
 
   const sendImage = () => {};
 
+  const applyFormat = (type) => {
+    const input = messageInputRef.current;
+    if (!input) return;
+    const start = input.selectionStart;
+    const end = input.selectionEnd;
+    const selected = newMessage.slice(start, end) || (type === "bullet" ? "List item" : "text");
+    let replacement;
+    if (type === "bold") replacement = `**${selected}**`;
+    if (type === "underline") replacement = `[u]${selected}[/u]`;
+    if (type === "bullet") replacement = selected.split("\n").map((line) => line.startsWith("- ") ? line : `- ${line}`).join("\n");
+    const next = `${newMessage.slice(0, start)}${replacement}${newMessage.slice(end)}`;
+    setNewMessage(next);
+    requestAnimationFrame(() => { input.focus(); input.setSelectionRange(start, start + replacement.length); });
+  };
+
   // const checkOnlineStatus = (c) => {
   //   const chatMember = c.users.find((member) => member !== loggedUser._id);
   //   const online = onlineUsers.find((user) => user.userid === chatMember._id);
@@ -229,7 +255,7 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
       {selectedChat ? (
         <>
           <Box
-            h={{ base: "72px", md: "80px" }}
+            minH={{ base: "72px", md: "76px" }}
             px={{ base: 3, md: 5 }}
             w="100%"
             display={"flex"}
@@ -260,9 +286,12 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
                   <Text fontSize={{ base: "16px", md: "18px" }} fontWeight="700" noOfLines={1}>
                     {truncate(getSender(user, selectedChat.users))}
                   </Text>
-                  <Text fontSize="12px" color="#16A34A">Online</Text>
+                  <Text fontSize="12px" color={onlineUserIds.includes(String(selectedChat.users.find((member) => String(member._id) !== String(user._id))?._id)) ? "#22A06B" : "#667085"}>{onlineUserIds.includes(String(selectedChat.users.find((member) => String(member._id) !== String(user._id))?._id)) ? "Online" : "Direct conversation"}</Text>
                 </Box>
-                <Box ml="auto">
+                <Box ml="auto" display="flex" gap={1}>
+                  <Tooltip label="Video calls are coming soon"><IconButton aria-label="Video call unavailable" icon={<BsCameraVideo />} variant="ghost" isDisabled /></Tooltip>
+                  <Tooltip label="Audio calls are coming soon"><IconButton aria-label="Audio call unavailable" icon={<BsTelephone />} variant="ghost" isDisabled /></Tooltip>
+                  <Tooltip label="Conversation search is coming soon"><IconButton aria-label="Search conversation unavailable" icon={<BsSearch />} variant="ghost" isDisabled /></Tooltip>
                   <ProfileModal user={getSenderFull(user, selectedChat.users)}>
                     <IconButton aria-label="Conversation information" icon={<InfoOutlineIcon />} variant="ghost" />
                   </ProfileModal>
@@ -280,6 +309,8 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
                   </Text>
                 </Box>
                 <Box ml="auto" display="flex" alignItems="center" gap={1}>
+                  <Tooltip label="Video calls are coming soon"><IconButton aria-label="Video call unavailable" icon={<BsCameraVideo />} variant="ghost" isDisabled /></Tooltip>
+                  <Tooltip label="Audio calls are coming soon"><IconButton aria-label="Audio call unavailable" icon={<BsTelephone />} variant="ghost" isDisabled /></Tooltip>
                   <UpdateGroupChatModal
                     fetchAgain={fetchAgain}
                     setFetchAgain={setFetchAgain}
@@ -297,6 +328,10 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
               </>
             )}
           </Box>
+          <Box h="45px" px={{ base: 3, md: 6 }} borderBottom="1px solid #E5E7EF" display="flex" alignItems="flex-end" gap={6} flexShrink={0} overflowX="auto">
+            <Text h="45px" display="flex" alignItems="center" borderBottom="3px solid #2563EB" color="#1D4ED8" fontSize="14px" fontWeight="700">Messages</Text>
+            {['Files','Pinned','Links'].map((tab) => <Text key={tab} h="45px" display="flex" alignItems="center" color="#667085" fontSize="14px" whiteSpace="nowrap" title={`${tab} are coming soon`}>{tab}</Text>)}
+          </Box>
           <Box
             display={"flex"}
             flexDir={"column"}
@@ -309,7 +344,7 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
             {loading ? (
               <Spinner size="lg" alignSelf="center" margin="auto" color="#6366F1" />
             ) : (
-              <Box className="messages" flex="1" minH="0" overflowY="auto" py={4}>
+              <Box className="messages" flex="1" minH="0" overflowY="auto" py={4} bg="#F8F9FC">
                 <ScrollableChat messages={messages} />
               </Box>
             )}
@@ -321,17 +356,24 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
             <FormControl
               onKeyDown={sendMessage}
               isRequired
+              position="relative"
               px={{ base: 3, md: 5 }}
               pb={{ base: 3, md: 4 }}
               flexShrink={0}
             >
-              <Box position="relative" display="flex" alignItems="flex-end" gap={2} bg="#F8FAFC" border="1px solid #E2E8F0" borderRadius="14px" p={2}>
-                {showEmojiPicker && (
-                  <Box position="absolute" bottom="64px" left="0" zIndex={5} boxShadow="lg">
-                    <Picker onEmojiClick={emojiValue} />
-                  </Box>
-                )}
-                <IconButton aria-label="Add emoji" icon={<BsEmojiLaughingFill size="19px" />} onClick={handlePickerOpen} variant="ghost" color="#64748B" />
+              {showEmojiPicker && (
+                <Box position="absolute" bottom="100%" left={{ base: 3, md: 5 }} zIndex={50} mb={2} boxShadow="0 16px 40px rgba(15,23,42,.18)" borderRadius="12px" overflow="hidden" maxW="calc(100vw - 24px)">
+                  <Picker onEmojiClick={emojiValue} width="min(350px, calc(100vw - 24px))" />
+                </Box>
+              )}
+              <Box position="relative" bg="white" border="1px solid #D8DDEA" borderRadius="16px" overflow="hidden" boxShadow="0 2px 8px rgba(29,36,51,.04)" _focusWithin={{ borderColor: "#2563EB", boxShadow: "0 0 0 3px rgba(37,99,235,.12)" }}>
+                <Box h="38px" px={3} borderBottom="1px solid #EEF0F4" display="flex" alignItems="center" gap={1}>
+                  <Tooltip label="Bold"><IconButton aria-label="Bold selected text" icon={<BsTypeBold />} size="sm" variant="ghost" color="#344054" onClick={() => applyFormat("bold")} /></Tooltip>
+                  <Tooltip label="Underline"><IconButton aria-label="Underline selected text" icon={<BsTypeUnderline />} size="sm" variant="ghost" color="#344054" onClick={() => applyFormat("underline")} /></Tooltip>
+                  <Tooltip label="Bulleted list"><IconButton aria-label="Create bulleted list" icon={<BsListUl />} size="sm" variant="ghost" color="#344054" onClick={() => applyFormat("bullet")} /></Tooltip>
+                  <Text ml="auto" fontSize="11px" color="#98A2B3">Enter to send · Shift+Enter for new line</Text>
+                </Box>
+                <Box display="flex" alignItems="flex-end" gap={2} p={2}>
                 <Textarea
                   ref={messageInputRef}
                   variant="unstyled"
@@ -344,16 +386,18 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
                     typingHandler(event);
                   }}
                   value={newMessage}
-                  minH="44px"
+                  minH="48px"
                   maxH="160px"
                   py={2}
                   resize="none"
                   aria-label="Message"
                 />
-                <Tooltip label="Attachments">
+                <IconButton aria-label="Add emoji" icon={<BsEmojiLaughingFill size="19px" />} onClick={handlePickerOpen} variant="ghost" color="#667085" />
+                <Tooltip label="Attachments are coming soon">
                   <IconButton aria-label="Attach file" icon={<AttachmentIcon />} onClick={sendImage} variant="ghost" color="#64748B" isDisabled />
                 </Tooltip>
-                <IconButton aria-label="Send message" icon={<ArrowRightIcon />} onClick={sendMessageOnClick} bg="#4338CA" color="white" _hover={{ bg: "#3730A3" }} borderRadius="10px" />
+                <IconButton aria-label="Send message" icon={<ArrowRightIcon />} onClick={sendMessageOnClick} isDisabled={!newMessage.trim()} bg="#2563EB" color="white" _hover={{ bg: "#1D4ED8" }} borderRadius="11px" w="48px" h="48px" />
+                </Box>
               </Box>
             </FormControl>
           </Box>
@@ -365,14 +409,11 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
           justifyContent={"center"}
           h="100%"
         >
-          <img
-            src={cellchat}
-            alt="cell-chat"
-            style={{ width: "250px", height: "250px" }}
-          />
-          {/* <Text fontSize={"3xl"} pb={3} fontFamily={"Work Sans"}>
-            Click On a User to Start Chat
-          </Text> */}
+          <Box textAlign="center" maxW="420px" px={6}>
+            <Box mx="auto" mb={5} w="64px" h="64px" borderRadius="18px" bg="#DBEAFE" color="#2563EB" display="grid" placeItems="center" fontSize="28px" fontWeight="800">C</Box>
+            <Text fontSize="24px" fontWeight="700" color="#1D2433">Welcome to Cell-Chat</Text>
+            <Text mt={2} color="#667085">Select a conversation or use global search to start a new one.</Text>
+          </Box>
         </Box>
       )}
     </Box>

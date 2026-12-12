@@ -179,17 +179,17 @@ function SignUp({ history }) {
   return (
     <VStack spacing={3} fontFamily={"Inter"}>
       <FormControl id="name" isRequired>
-        <FormLabel>Name :</FormLabel>
+        <FormLabel>Display name</FormLabel>
         <Input h="44px" borderRadius="10px"
-          placeholder="Enter Your Name"
+          placeholder="Enter your name"
           onChange={(e) => setName(e.target.value)}
         ></Input>
       </FormControl>
 
       <FormControl id="email" isRequired>
-        <FormLabel>Email :</FormLabel>
+        <FormLabel>Email address</FormLabel>
         <Input h="44px" borderRadius="10px"
-          placeholder="Enter Your Email"
+          placeholder="name@company.com"
           onChange={(e) => setEmail(e.target.value)}
         ></Input>
       </FormControl>
@@ -202,22 +202,22 @@ function SignUp({ history }) {
             </option>
           ))}
         </Select> */}
-        <FormLabel>Contact :</FormLabel>
+        <FormLabel>Contact number</FormLabel>
         <InputGroup>
           <InputLeftAddon color={"black"} children="+91" />
           <Input h="44px" borderRadius="10px"
-            placeholder="Enter Your Contact No."
+            placeholder="Enter your contact number"
             onChange={(e) => setPhone(e.target.value)}
           ></Input>
         </InputGroup>
       </FormControl>
 
       <FormControl id="password" isRequired>
-        <FormLabel>Password :</FormLabel>
+        <FormLabel>Password</FormLabel>
         <InputGroup>
           <Input h="44px" borderRadius="10px"
             type={show ? "text" : "password"}
-            placeholder="Aleast 6 Characters or Digits"
+            placeholder="At least 6 characters"
             onChange={passwordValidation}
           ></Input>
           <InputRightElement width={"4.5rem"}>
@@ -229,11 +229,11 @@ function SignUp({ history }) {
       </FormControl>
 
       <FormControl id="confirmpassword" isRequired>
-        <FormLabel>Confirm Password :</FormLabel>
+        <FormLabel>Confirm password</FormLabel>
         <InputGroup>
           <Input h="44px" borderRadius="10px"
             type={showcp ? "text" : "password"}
-            placeholder="Re-enter Your Password"
+            placeholder="Re-enter your password"
             onChange={(e) => setConfirmpassword(e.target.value)}
           ></Input>
           <InputRightElement width={"4.5rem"} onClick={handleClickCP}>
@@ -245,8 +245,8 @@ function SignUp({ history }) {
       </FormControl>
 
       <FormControl id="pic">
-        <FormLabel>Upload Profile Pic</FormLabel>
-        <Input h="44px" borderRadius="10px"
+        <FormLabel>Profile photo <span style={{ color: "#667085", fontWeight: 400 }}>(optional)</span></FormLabel>
+        <Input h="48px" borderRadius="10px" bg="#F8F9FC"
           type="file"
           p={"1.5"}
           accept="image/*"
@@ -263,7 +263,7 @@ function SignUp({ history }) {
         onClick={submitHandler}
         isLoading={loading}
       >
-        Register Your Cell-Chat account
+        Create account
       </Button>
     </VStack>
   );

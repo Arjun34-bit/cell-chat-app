@@ -15,19 +15,19 @@ const theme = extendTheme({
   },
   colors: {
     brand: {
-      50: "#EEF2FF",
-      100: "#E0E7FF",
-      500: "#6366F1",
-      600: "#4338CA",
-      700: "#3730A3",
-      900: "#1E1B4B",
+      50: "#F3F1FF",
+      100: "#DBEAFE",
+      500: "#3B82F6",
+      600: "#2563EB",
+      700: "#1D4ED8",
+      900: "#172554",
     },
   },
   styles: {
     global: {
       body: {
-        bg: "#F8FAFC",
-        color: "#0F172A",
+        bg: "#F8F9FC",
+        color: "#1D2433",
       },
       "*": { boxSizing: "border-box" },
       "*::placeholder": { color: "#94A3B8" },
@@ -37,7 +37,7 @@ const theme = extendTheme({
     Button: {
       baseStyle: { borderRadius: "10px", fontWeight: "600" },
       variants: {
-        solid: { bg: "brand.600", color: "white", _hover: { bg: "brand.700" } },
+        solid: { bg: "brand.600", color: "white", _hover: { bg: "brand.700" }, _focusVisible: { boxShadow: "0 0 0 3px rgba(81,67,205,.25)" } },
       },
     },
     Input: { baseStyle: { field: { borderRadius: "10px" } } },

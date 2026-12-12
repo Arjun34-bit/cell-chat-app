@@ -1,6 +1,7 @@
 const asyncHandler = require("express-async-handler");
 const User = require("../Models/userModel.js");
 const Chat = require("../Models/chatModels.js");
+const Message = require("../Models/messageModel.js");
 
 const accessChats = asyncHandler(async (req, res) => {
   const { userId } = req.body;
@@ -62,6 +63,15 @@ const fetchChats = asyncHandler(async (req, res) => {
           path: "latestMessage.sender",
           select: "name pic phone",
         });
+
+        results = await Promise.all(results.map(async (chat) => {
+          const unreadCount = await Message.countDocuments({
+            chat: chat._id,
+            sender: { $ne: req.user._id },
+            readBy: { $ne: req.user._id },
+          });
+          return { ...chat.toObject(), unreadCount };
+        }));
 
         res.status(200).send(results);
       });

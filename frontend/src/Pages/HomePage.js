@@ -29,7 +29,7 @@ const HomePage = () => {
         justifyContent="space-between"
         p={{ lg: 12, xl: 16 }}
         color="white"
-        bg="linear-gradient(145deg,#1E1B4B 0%,#4338CA 58%,#6366F1 100%)"
+        bg="#24213F"
         position="relative"
         overflow="hidden"
       >
@@ -38,10 +38,10 @@ const HomePage = () => {
         </Box>
         <Box position="relative" zIndex={1} maxW="520px">
           <Text fontSize={{ lg: "48px", xl: "56px" }} lineHeight="1.05" fontWeight="800" letterSpacing="-0.04em">
-            Connect. Chat. Collaborate.
+            Work moves better when conversation feels effortless.
           </Text>
           <Text mt={5} fontSize="17px" lineHeight="1.7" color="#E0E7FF">
-            A focused workspace for secure conversations, team updates, and effortless collaboration.
+            One focused place for direct messages, group conversations, and the people you work with.
           </Text>
         </Box>
         <Box h="90px" />
@@ -61,8 +61,8 @@ const HomePage = () => {
           </Box>
           <Tabs variant="unstyled">
             <TabList mb={6} bg="#F1F5F9" p={1} borderRadius="10px">
-              <Tab flex="1" borderRadius="8px" color="#64748B" fontWeight="600" _selected={{ color: "#4338CA", bg: "white", boxShadow: "sm" }}>Login</Tab>
-              <Tab flex="1" borderRadius="8px" color="#64748B" fontWeight="600" _selected={{ color: "#4338CA", bg: "white", boxShadow: "sm" }}>Sign up</Tab>
+              <Tab flex="1" borderRadius="8px" color="#64748B" fontWeight="600" _selected={{ color: "#2563EB", bg: "white", boxShadow: "sm" }}>Login</Tab>
+              <Tab flex="1" borderRadius="8px" color="#64748B" fontWeight="600" _selected={{ color: "#2563EB", bg: "white", boxShadow: "sm" }}>Sign up</Tab>
             </TabList>
             <TabPanels>
               <TabPanel p={0}><Login /></TabPanel>

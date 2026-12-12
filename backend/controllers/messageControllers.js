@@ -11,10 +11,18 @@ const sendMessage = asyncHandler(async (req, res) => {
     res.sendStatus(400);
   }
 
+  const authorizedChat = await Chat.findOne({ _id: chatId, users: req.user._id });
+  if (!authorizedChat) {
+    res.status(403);
+    throw new Error("You are not a member of this conversation");
+  }
+
   var newMessage = {
     sender: req.user._id,
     content: content,
     chat: chatId,
+    readBy: [req.user._id],
+    deliveredTo: [req.user._id],
   };
 
   try {
@@ -39,6 +47,15 @@ const sendMessage = asyncHandler(async (req, res) => {
 
 const fetchMessage = asyncHandler(async (req, res) => {
   try {
+    const authorizedChat = await Chat.findOne({ _id: req.params.chatId, users: req.user._id });
+    if (!authorizedChat) {
+      res.status(403);
+      throw new Error("You are not a member of this conversation");
+    }
+    await Message.updateMany(
+      { chat: req.params.chatId, readBy: { $ne: req.user._id } },
+      { $addToSet: { readBy: req.user._id, deliveredTo: req.user._id } }
+    );
     const messages = await Message.find({ chat: req.params.chatId })
       .populate("sender", "name pic phone")
       .populate("chat");
@@ -50,4 +67,17 @@ const fetchMessage = asyncHandler(async (req, res) => {
   }
 });
 
-module.exports = { sendMessage, fetchMessage };
+const markChatRead = asyncHandler(async (req, res) => {
+  const chat = await Chat.findOne({ _id: req.params.chatId, users: req.user._id });
+  if (!chat) {
+    res.status(404);
+    throw new Error("Conversation not found");
+  }
+  await Message.updateMany(
+    { chat: chat._id, readBy: { $ne: req.user._id } },
+    { $addToSet: { readBy: req.user._id, deliveredTo: req.user._id } }
+  );
+  res.json({ chatId: String(chat._id), unreadCount: 0 });
+});
+
+module.exports = { sendMessage, fetchMessage, markChatRead };

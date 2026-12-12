@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import {
   Modal,
   ModalOverlay,
@@ -9,17 +9,16 @@ import {
   ModalCloseButton,
   useDisclosure,
   Text,
-  Select,
   Button,
-  HStack,
   FormControl,
   FormLabel,
   Input,
   IconButton,
   useToast,
+  Box,
+  Textarea,
 } from "@chakra-ui/react";
 import { CalendarIcon } from "@chakra-ui/icons";
-import { getCurrentTime } from "../../config/TimeLogics";
 import { ChatState } from "../../Context/ChatProvider";
 import axios from "axios";
 
@@ -31,7 +30,7 @@ const ScheduleModal = ({
 }) => {
   const [finalTime, setFinalTime] = useState("");
   const [mess, setMess] = useState("");
-  const { user, buttonColor } = ChatState();
+  const { user } = ChatState();
   const { isOpen, onOpen, onClose } = useDisclosure();
 
   const toast = useToast();
@@ -132,22 +131,14 @@ const ScheduleModal = ({
         onClose={onClose}
         fontFamily={"work sans"}
       >
-        <ModalOverlay />
-        <ModalContent>
-          <ModalHeader>Schedule and Send</ModalHeader>
-          <span
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              fontSize: "20px",
-            }}
-          >
-            Keep Your Wi-Fi or Data connection on
-          </span>
+        <ModalOverlay bg="rgba(18,16,38,.58)" backdropFilter="blur(3px)" />
+        <ModalContent borderRadius="18px" mx={4} boxShadow="0 24px 70px rgba(27,20,74,.24)">
+          <ModalHeader fontSize="22px" pb={1}>Schedule message</ModalHeader>
           <ModalCloseButton />
-          <ModalBody>
-            <FormControl id="msg" isRequired mt={5}>
-              <FormLabel>Select Time (24hrs Format) :</FormLabel>
+          <ModalBody pt={3}>
+            <Box p={3} border="1px solid #E5E7EF" borderRadius="10px" bg="#F8F9FC"><Text fontSize="12px" color="#667085">Conversation</Text><Text fontWeight="700">{selectedChat.chatName}</Text></Box>
+            <FormControl id="schedule-time" isRequired mt={5}>
+              <FormLabel>Delivery time <Text as="span" color="#DC2626">*</Text></FormLabel>
               <Input
                 width={"100%"}
                 type="time"
@@ -155,29 +146,25 @@ const ScheduleModal = ({
                 onChange={(e) => setFinalTime(e.target.value)}
               ></Input>
             </FormControl>
-            <FormControl id="msg" isRequired mt={5}>
-              <FormLabel>Message :</FormLabel>
-              <Input
-                type="text"
-                placeholder="Enter Your Message"
+            <FormControl id="scheduled-message" isRequired mt={5}>
+              <FormLabel>Message <Text as="span" color="#DC2626">*</Text></FormLabel>
+              <Textarea
+                placeholder="Write your message"
                 value={mess}
                 onChange={(e) => setMess(e.target.value)}
-              ></Input>
+                minH="110px"
+                resize="vertical"
+              />
             </FormControl>
           </ModalBody>
 
-          <ModalFooter>
+          <ModalFooter gap={3}>
+            <Button variant="ghost" onClick={onClose}>Cancel</Button>
             <Button
-              mt={5}
-              variant="solid"
-              colorScheme={buttonColor}
-              color="black"
-              display={"flex"}
-              justifyContent={"center"}
-              w={"100%"}
+              bg="#2563EB" color="white" _hover={{ bg: "#1D4ED8" }}
               onClick={handleSchedule}
             >
-              Schedule
+              Schedule message
             </Button>
           </ModalFooter>
         </ModalContent>

@@ -3,6 +3,8 @@ import { ChatState } from "../Context/ChatProvider";
 import { isSameUser } from "../config/ChatLogics";
 import { Avatar } from "@chakra-ui/avatar";
 import { Box, Text } from "@chakra-ui/react";
+import MessageContent from "./MessageContent";
+import { BsCheck, BsCheckAll } from "react-icons/bs";
 
 const ScrollableChat = ({ messages }) => {
   const { user } = ChatState();
@@ -16,7 +18,7 @@ const ScrollableChat = ({ messages }) => {
     const utcTime = new Date(timestamp); // Adjust the date and time as needed
 
     utcTime.setTime(
-      utcTime.getTime() + utcTime.getTimezoneOffset() * 60 * 1000
+      utcTime.getTime() + utcTime.getTimezoneOffset() * 60 * 1000,
     );
 
     const timeDifference = 5.5 * 60 * 60 * 1000; // 5 hours and 30 minutes in milliseconds
@@ -49,6 +51,13 @@ const ScrollableChat = ({ messages }) => {
         messages.map((m, i) => {
           const isOwnMessage = m.sender._id === user._id;
           const isFirstFromSender = !isSameUser(messages, m, i);
+          const readByOther = (m.readBy || []).some(
+            (reader) => String(reader?._id || reader) !== String(user._id),
+          );
+          const deliveredToOther = (m.deliveredTo || []).some(
+            (recipient) =>
+              String(recipient?._id || recipient) !== String(user._id),
+          );
 
           return (
             <Box
@@ -66,12 +75,7 @@ const ScrollableChat = ({ messages }) => {
                 maxW="75%"
               >
                 {isFirstFromSender && (
-                  <Box
-                    display="flex"
-                    alignItems="center"
-                    gap={2}
-                    mb={1}
-                  >
+                  <Box display="flex" alignItems="center" gap={2} mb={1}>
                     <Avatar
                       size="xs"
                       name={m.sender.name}
@@ -84,17 +88,45 @@ const ScrollableChat = ({ messages }) => {
                   </Box>
                 )}
                 <Box
-                  bg={isOwnMessage ? "#4338CA" : "#F1F5F9"}
-                  color={isOwnMessage ? "white" : "#0F172A"}
-                  borderRadius={isOwnMessage ? "14px 14px 4px 14px" : "14px 14px 14px 4px"}
+                  bg={isOwnMessage ? "#DBEAFE" : "#FFFFFF"}
+                  color="#1D2433"
+                  borderRadius={
+                    isOwnMessage ? "14px 14px 4px 14px" : "14px 14px 14px 4px"
+                  }
                   px={4}
                   py={2.5}
-                  boxShadow="0 1px 2px rgba(15,23,42,.06)"
+                  border="1px solid"
+                  borderColor={isOwnMessage ? "#D8D2F7" : "#E5E7EF"}
+                  boxShadow="0 1px 2px rgba(15,23,42,.03)"
                 >
-                  <span className="message-content" style={{ lineHeight: 1.5 }}>{m.content}</span>
-                  <sub style={{ paddingLeft: "8px", fontSize: "10px", opacity: 0.72, whiteSpace: "nowrap" }}>
+                  <span className="message-content" style={{ lineHeight: 1.5 }}>
+                    <MessageContent content={m.content} />
+                  </span>
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 3,
+                      paddingLeft: 8,
+                      fontSize: 10,
+                      opacity: 0.78,
+                      whiteSpace: "nowrap",
+                    }}
+                  >
                     {timeCode(m?.createdAt)}
-                  </sub>
+                    {isOwnMessage &&
+                      (readByOther ? (
+                        <BsCheckAll size={16} color="#0051ff" title="Read" />
+                      ) : deliveredToOther ? (
+                        <BsCheckAll
+                          size={16}
+                          color="#667085"
+                          title="Delivered"
+                        />
+                      ) : (
+                        <BsCheck size={16} color="#667085" title="Sent" />
+                      ))}
+                  </span>
                 </Box>
               </Box>
             </Box>
